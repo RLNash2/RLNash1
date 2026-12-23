@@ -1,0 +1,949 @@
+# Pages CMS: what Rob and Matt can edit at app.pagescms.org.
+# Saving in Pages CMS updates the preview site in about 2 minutes. Nothing reaches the real site until
+# someone clicks "Publish the site" (in the Pages CMS sidebar, or in GitHub Actions), and that only
+# happens after Cambridge has approved the change in writing (docs/compliance.md). There is no publish
+# schedule on this site. Structure changes (new fields, new page types) are made here by Cole.
+
+# Every save is committed under the editor's own name and email, so the history shows whether Rob,
+# Matt or Cole changed a page. Collaborators' saves would otherwise show the Pages CMS app.
+settings:
+  commit:
+    identity: user
+
+# The Publish button runs .github/workflows/publish.yml from main. The workflow refuses to publish
+# unless the Cambridge box is ticked.
+actions:
+  - name: publish
+    label: Publish the site
+    workflow: publish.yml
+    ref: main
+    scope: sidebar
+    cancelable: false
+    confirm:
+      title: Publish the site?
+      message: This copies everything saved on the preview site to www.rlnash.com, not only your latest change. Publish only what Cambridge has approved in writing. The live site updates in about 3 minutes.
+      button: Publish
+    fields:
+      - name: approved
+        label: Cambridge has approved these changes in writing
+        type: checkbox
+
+media:
+  - name: photos
+    label: Photos
+    input: public/images
+    output: /images
+    extensions:
+      - jpg
+      - jpeg
+      - png
+      - webp
+    rename: safe
+content:
+  - name: site
+    label: Site settings
+    type: file
+    path: content/settings/site.yml
+    format: yaml
+    fields:
+      - name: name
+        label: Firm name
+        type: string
+        required: true
+      - name: email
+        label: Email shown on the site
+        type: string
+        description: Use an address that is archived.
+      - name: hours
+        label: Office hours
+        type: string
+        description: Optional. Shows on the Contact page when filled in.
+      - name: offices
+        label: Offices
+        type: object
+        required: true
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.name}'
+        description: Addresses and phone numbers. A change here updates every page, the footer and the form.
+        fields:
+          - name: key
+            label: Office code
+            type: select
+            required: true
+            options:
+              values:
+                - indianapolis
+                - venice
+            description: Used by the consultation form and by visit statistics. Please don't change it.
+          - name: name
+            label: Office name
+            type: string
+            required: true
+            description: For example Carmel, Indiana or Venice, Florida.
+          - name: street
+            label: Street address
+            type: string
+            required: true
+          - name: city
+            label: City
+            type: string
+            required: true
+          - name: state
+            label: State
+            type: string
+            required: true
+            description: 2 letters, for example IN.
+          - name: zip
+            label: ZIP code
+            type: string
+            required: true
+          - name: phones
+            label: Phone numbers
+            type: object
+            list: true
+            fields:
+              - name: label
+                label: Whose number
+                type: string
+                description: For example Office or Robert Nash.
+              - name: number
+                label: Number
+                type: string
+                required: true
+                description: Written like 317-555-0100.
+          - name: emails
+            label: Email addresses
+            type: string
+            list: true
+            description: Shown with this office on the Contact page, in this order.
+      - name: footer
+        label: Footer
+        type: object
+        fields:
+          - name: about
+            label: About line
+            type: text
+            description: The short description of the firm in the footer. Changes to this page go to Cambridge for review before they are published.
+          - name: pitch
+            label: Second line
+            type: text
+            description: The line under it. Changes to this page go to Cambridge for review before they are published.
+      - name: disclosures
+        label: Footer disclosures
+        type: object
+        required: true
+        description: Compliance-approved text. Send changes to Cambridge before publishing. These 3 pieces show together as one paragraph at the bottom of every page.
+        fields:
+          - name: securities
+            label: Securities sentence
+            type: text
+            required: true
+            description: 'Compliance-approved text. Send changes to Cambridge before publishing. The FINRA and SIPC links are written [FINRA](https://www.finra.org): keep the brackets.'
+          - name: stateRegistration
+            label: State registration sentence
+            type: text
+            required: true
+            description: Compliance-approved text. Send changes to Cambridge before publishing. Shows in italics.
+          - name: advisory
+            label: Advisory services sentences
+            type: text
+            required: true
+            description: Compliance-approved text. Send changes to Cambridge before publishing.
+      - name: links
+        label: Regulatory links
+        type: object
+        description: Compliance-approved text. Send changes to Cambridge before publishing.
+        fields:
+          - name: formCrs
+            label: Cambridge's Form CRS
+            type: string
+            description: The address where Cambridge hosts it.
+          - name: formCrsResources
+            label: Form CRS resources
+            type: string
+          - name: advertisingEmail
+            label: Questions about Form CRS go to
+            type: string
+          - name: brokerCheck
+            label: FINRA BrokerCheck
+            type: string
+      - name: closing
+        label: Consultation band
+        type: object
+        description: The dark blue band above the footer on every page.
+        fields:
+          - name: heading
+            label: Headline
+            type: string
+            description: Sentence case and no period. Changes to this page go to Cambridge for review before they are published.
+          - name: button
+            label: Button wording
+            type: string
+            description: Also used on the red button in the menu and on the form.
+      - name: gtmId
+        label: Google Tag Manager ID
+        type: string
+        description: Looks like GTM-XXXXXXX. Cole sets this. Visit statistics only start on the real site.
+  - name: team
+    label: Team
+    type: collection
+    path: content/team
+    format: yaml
+    filename:
+      template: '{name}.yml'
+      field: create
+    view:
+      fields:
+        - name
+        - role
+        - hidden
+      primary: name
+      sort:
+        - order
+        - name
+      default:
+        sort: order
+        order: asc
+    description: One entry per advisor. Each has a bio page. A new person also needs a page address set up by Cole.
+    fields:
+      - name: name
+        label: Name and credentials
+        type: string
+        required: true
+        description: As it should appear everywhere, for example Matthew S. Trefethen, CRPS. Changes to this page go to Cambridge for review before they are published.
+      - name: shortName
+        label: First name
+        type: string
+      - name: role
+        label: Title
+        type: string
+        required: true
+      - name: order
+        label: Display order
+        type: number
+        description: Lower numbers show first.
+      - name: hidden
+        label: Hide this person from the site
+        type: boolean
+        default: false
+        description: Turn on to remove the bio page and photo without deleting anything.
+      - name: photo
+        label: Photo
+        type: image
+        description: A head and shoulders photo, taller than wide (4 by 5). At least 1200 pixels on the longest side. It shows in black and white.
+        options:
+          media: photos
+          path: public/images/team
+      - name: photoAlt
+        label: Photo description
+        type: string
+        description: 'What the photo shows, for people who can''t see it. For example: Robert Nash, owner of Nash & Associates.'
+      - name: phone
+        label: Direct phone
+        type: string
+        description: Written like 317-555-0100.
+      - name: email
+        label: Email
+        type: string
+        description: Optional. Use an address that is archived.
+      - name: seoTitle
+        label: Google title
+        type: string
+        required: true
+        description: Set for search. Check with Cole before changing it. 40 to 65 characters.
+      - name: seoDescription
+        label: Google description
+        type: text
+        required: true
+        description: Set for search. Check with Cole before changing it. 150 to 160 characters.
+      - name: cardLine
+        label: One line about them
+        type: text
+        description: Shows under the photo on the About page. Changes to this page go to Cambridge for review before they are published.
+      - name: sections
+        label: Bio
+        type: object
+        description: The bio, in one or more sections. Changes to this page go to Cambridge for review before they are published.
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.heading}'
+        fields:
+          - name: heading
+            label: Heading
+            type: string
+            description: Sentence case and no period. Leave empty for a section with no heading.
+          - name: text
+            label: Text
+            type: text
+            description: Leave a blank line between paragraphs. To add a link, write [the words](/page) or [the words](https://example.com).
+          - name: bullets
+            label: Bullet list
+            type: string
+            list: true
+            description: Optional. Shows after the text.
+          - name: numbered
+            label: Numbered list
+            type: string
+            list: true
+            description: Optional. Use only for steps or options that have an order.
+          - name: after
+            label: Text after the list
+            type: text
+            description: Optional. Leave a blank line between paragraphs. To add a link, write [the words](/page) or [the words](https://example.com).
+      - name: services
+        label: Services list
+        type: object
+        fields:
+          - name: heading
+            label: Heading
+            type: string
+          - name: items
+            label: Items
+            type: object
+            list: true
+            fields:
+              - name: label
+                label: Service
+                type: string
+                required: true
+              - name: url
+                label: Link
+                type: string
+                description: Optional. A full address starting with https://.
+      - name: qualifications
+        label: Qualifications
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.heading}'
+        fields:
+          - name: heading
+            label: Heading
+            type: string
+            required: true
+            description: For example a school, or years of experience.
+          - name: items
+            label: Items
+            type: string
+            list: true
+      - name: links
+        label: Links under the name
+        type: object
+        list: true
+        description: For example a client portal.
+        fields:
+          - name: label
+            label: Link wording
+            type: string
+            required: true
+          - name: url
+            label: Address
+            type: string
+            required: true
+            description: A full address starting with https://.
+      - name: badges
+        label: Logos at the bottom of the bio
+        type: object
+        list: true
+        description: Only logos the firm has permission to show.
+        fields:
+          - name: image
+            label: Logo
+            type: image
+            description: A small logo file.
+            options:
+              media: photos
+              path: public/images/badges
+          - name: alt
+            label: Logo description
+            type: string
+            required: true
+  - name: services
+    label: Service pages
+    type: collection
+    path: content/services
+    format: yaml
+    filename:
+      template: '{title}.yml'
+      field: create
+    view:
+      fields:
+        - title
+        - order
+      primary: title
+      sort:
+        - order
+        - title
+      default:
+        sort: order
+        order: asc
+    description: Financial Planning, Investment Management and Retirement Planning. They share one layout. A new service page also needs a page address set up by Cole.
+    fields:
+      - name: title
+        label: Service name
+        type: string
+        required: true
+        description: The page's headline. Changes to this page go to Cambridge for review before they are published.
+      - name: order
+        label: Display order
+        type: number
+        description: Lower numbers show first.
+      - name: navLabel
+        label: Name in the menu
+        type: string
+      - name: cardLine
+        label: One line about this service
+        type: text
+        required: true
+        description: Shows on the home page and under Related services. Changes to this page go to Cambridge for review before they are published.
+      - name: seoTitle
+        label: Google title
+        type: string
+        required: true
+        description: Set for search. Check with Cole before changing it. 40 to 65 characters.
+      - name: seoDescription
+        label: Google description
+        type: text
+        required: true
+        description: Set for search. Check with Cole before changing it. 150 to 160 characters.
+      - name: lead
+        label: Opening paragraph
+        type: text
+        description: The paragraph under the headline. Changes to this page go to Cambridge for review before they are published.
+      - name: sections
+        label: Sections
+        type: object
+        description: Each section has a heading on the left and its text on the right. A section with nothing in it doesn't show.
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.heading}'
+        fields:
+          - name: heading
+            label: Heading
+            type: string
+            description: Sentence case and no period. Leave empty for a section with no heading.
+          - name: text
+            label: Text
+            type: text
+            description: Leave a blank line between paragraphs. To add a link, write [the words](/page) or [the words](https://example.com).
+          - name: bullets
+            label: Bullet list
+            type: string
+            list: true
+            description: Optional. Shows after the text.
+          - name: numbered
+            label: Numbered list
+            type: string
+            list: true
+            description: Optional. Use only for steps or options that have an order.
+          - name: after
+            label: Text after the list
+            type: text
+            description: Optional. Leave a blank line between paragraphs. To add a link, write [the words](/page) or [the words](https://example.com).
+      - name: faqs
+        label: Questions and answers
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.q}'
+        description: Optional. The section hides itself when there are none. Changes to this page go to Cambridge for review before they are published.
+        fields:
+          - name: q
+            label: Question
+            type: string
+            required: true
+            description: Ends with a question mark.
+          - name: a
+            label: Answer
+            type: text
+            required: true
+            description: 40 to 70 words. Start with the direct answer.
+      - name: related
+        label: Related services
+        type: reference
+        list: true
+        options:
+          collection: services
+          value: '{path}'
+          label: '{title}'
+        description: Shows at the bottom of the page.
+  - name: home
+    label: 'Page: Home'
+    type: file
+    path: content/pages/home.yml
+    format: yaml
+    fields:
+      - name: seoTitle
+        label: Google title
+        type: string
+        required: true
+        description: Set for search. Check with Cole before changing it. 40 to 65 characters.
+      - name: seoDescription
+        label: Google description
+        type: text
+        required: true
+        description: Set for search. Check with Cole before changing it. 150 to 160 characters.
+      - name: hero
+        label: Top of the page
+        type: object
+        fields:
+          - name: heading
+            label: Headline
+            type: string
+            required: true
+            description: Sentence case and no period. Changes to this page go to Cambridge for review before they are published.
+          - name: lead
+            label: Opening paragraph
+            type: text
+      - name: facts
+        label: Three facts
+        type: object
+        list:
+          max: 3
+          collapsible:
+            collapsed: true
+            summary: '{fields.title}'
+        description: 'The row under the top of the page. Facts only: no performance figures and no comparisons with other firms.'
+        fields:
+          - name: title
+            label: Fact
+            type: string
+            required: true
+          - name: text
+            label: One sentence about it
+            type: text
+      - name: services
+        label: Services section
+        type: object
+        fields:
+          - name: heading
+            label: Heading
+            type: string
+          - name: intro
+            label: Short intro
+            type: text
+            description: Optional.
+      - name: about
+        label: About section
+        type: object
+        fields:
+          - name: heading
+            label: Heading
+            type: string
+            description: Set for search. Check with Cole before changing it.
+          - name: text
+            label: Text
+            type: text
+            description: Leave a blank line between paragraphs. To add a link, write [the words](/page) or [the words](https://example.com).
+          - name: linkLabel
+            label: Link wording
+            type: string
+            description: The link to the About page. Leave empty to hide it.
+      - name: planning
+        label: Cash flow projections section
+        type: object
+        fields:
+          - name: heading
+            label: Heading
+            type: string
+          - name: text
+            label: Text
+            type: text
+            description: Leave a blank line between paragraphs. To add a link, write [the words](/page) or [the words](https://example.com).
+      - name: team
+        label: Advisor photos
+        type: object
+        fields:
+          - name: heading
+            label: Label above the photos
+            type: string
+  - name: about
+    label: 'Page: About'
+    type: file
+    path: content/pages/about.yml
+    format: yaml
+    fields:
+      - name: title
+        label: Headline
+        type: string
+        required: true
+        description: The big headline at the top of the page. Sentence case and no period. Changes to this page go to Cambridge for review before they are published.
+      - name: seoTitle
+        label: Google title
+        type: string
+        required: true
+        description: Set for search. Check with Cole before changing it. 40 to 65 characters.
+      - name: seoDescription
+        label: Google description
+        type: text
+        required: true
+        description: Set for search. Check with Cole before changing it. 150 to 160 characters.
+      - name: lead
+        label: Opening paragraph
+        type: text
+        description: The opening paragraph under the page's headline.
+      - name: sections
+        label: Sections
+        type: object
+        description: Each section has a heading on the left and its text on the right. A section with nothing in it doesn't show.
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.heading}'
+        fields:
+          - name: heading
+            label: Heading
+            type: string
+            description: Sentence case and no period. Leave empty for a section with no heading.
+          - name: text
+            label: Text
+            type: text
+            description: Leave a blank line between paragraphs. To add a link, write [the words](/page) or [the words](https://example.com).
+          - name: bullets
+            label: Bullet list
+            type: string
+            list: true
+            description: Optional. Shows after the text.
+          - name: numbered
+            label: Numbered list
+            type: string
+            list: true
+            description: Optional. Use only for steps or options that have an order.
+          - name: after
+            label: Text after the list
+            type: text
+            description: Optional. Leave a blank line between paragraphs. To add a link, write [the words](/page) or [the words](https://example.com).
+  - name: servicesOverview
+    label: 'Page: Overview of services'
+    type: file
+    path: content/pages/services.yml
+    format: yaml
+    fields:
+      - name: title
+        label: Headline
+        type: string
+        required: true
+        description: The big headline at the top of the page. Sentence case and no period. Changes to this page go to Cambridge for review before they are published.
+      - name: seoTitle
+        label: Google title
+        type: string
+        required: true
+        description: Set for search. Check with Cole before changing it. 40 to 65 characters.
+      - name: seoDescription
+        label: Google description
+        type: text
+        required: true
+        description: Set for search. Check with Cole before changing it. 150 to 160 characters.
+      - name: lead
+        label: Opening paragraph
+        type: text
+        description: The opening paragraph under the page's headline.
+      - name: sections
+        label: Sections
+        type: object
+        description: Each section has a heading on the left and its text on the right. A section with nothing in it doesn't show.
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.heading}'
+        fields:
+          - name: heading
+            label: Heading
+            type: string
+            description: Sentence case and no period. Leave empty for a section with no heading.
+          - name: text
+            label: Text
+            type: text
+            description: Leave a blank line between paragraphs. To add a link, write [the words](/page) or [the words](https://example.com).
+          - name: bullets
+            label: Bullet list
+            type: string
+            list: true
+            description: Optional. Shows after the text.
+          - name: numbered
+            label: Numbered list
+            type: string
+            list: true
+            description: Optional. Use only for steps or options that have an order.
+          - name: after
+            label: Text after the list
+            type: text
+            description: Optional. Leave a blank line between paragraphs. To add a link, write [the words](/page) or [the words](https://example.com).
+  - name: financialChecklist
+    label: 'Page: Financial checklist'
+    type: file
+    path: content/pages/financial-checklist.yml
+    format: yaml
+    fields:
+      - name: title
+        label: Headline
+        type: string
+        required: true
+        description: The big headline at the top of the page. Sentence case and no period. Changes to this page go to Cambridge for review before they are published.
+      - name: seoTitle
+        label: Google title
+        type: string
+        required: true
+        description: Set for search. Check with Cole before changing it. 40 to 65 characters.
+      - name: seoDescription
+        label: Google description
+        type: text
+        required: true
+        description: Set for search. Check with Cole before changing it. 150 to 160 characters.
+      - name: lead
+        label: Opening paragraph
+        type: text
+        description: The opening paragraph under the page's headline.
+      - name: sections
+        label: Sections
+        type: object
+        description: Each section has a heading on the left and its text on the right. A section with nothing in it doesn't show.
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.heading}'
+        fields:
+          - name: heading
+            label: Heading
+            type: string
+            description: Sentence case and no period. Leave empty for a section with no heading.
+          - name: text
+            label: Text
+            type: text
+            description: Leave a blank line between paragraphs. To add a link, write [the words](/page) or [the words](https://example.com).
+          - name: bullets
+            label: Bullet list
+            type: string
+            list: true
+            description: Optional. Shows after the text.
+          - name: numbered
+            label: Numbered list
+            type: string
+            list: true
+            description: Optional. Use only for steps or options that have an order.
+          - name: after
+            label: Text after the list
+            type: text
+            description: Optional. Leave a blank line between paragraphs. To add a link, write [the words](/page) or [the words](https://example.com).
+  - name: whatWeOffer
+    label: 'Page: What we offer'
+    type: file
+    path: content/pages/what-we-offer.yml
+    format: yaml
+    fields:
+      - name: title
+        label: Headline
+        type: string
+        required: true
+        description: The big headline at the top of the page. Sentence case and no period. Changes to this page go to Cambridge for review before they are published.
+      - name: seoTitle
+        label: Google title
+        type: string
+        required: true
+        description: Set for search. Check with Cole before changing it. 40 to 65 characters.
+      - name: seoDescription
+        label: Google description
+        type: text
+        required: true
+        description: Set for search. Check with Cole before changing it. 150 to 160 characters.
+      - name: lead
+        label: Opening paragraph
+        type: text
+        description: The opening paragraph under the page's headline.
+      - name: sections
+        label: Sections
+        type: object
+        description: Each section has a heading on the left and its text on the right. A section with nothing in it doesn't show.
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.heading}'
+        fields:
+          - name: heading
+            label: Heading
+            type: string
+            description: Sentence case and no period. Leave empty for a section with no heading.
+          - name: text
+            label: Text
+            type: text
+            description: Leave a blank line between paragraphs. To add a link, write [the words](/page) or [the words](https://example.com).
+          - name: bullets
+            label: Bullet list
+            type: string
+            list: true
+            description: Optional. Shows after the text.
+          - name: numbered
+            label: Numbered list
+            type: string
+            list: true
+            description: Optional. Use only for steps or options that have an order.
+          - name: after
+            label: Text after the list
+            type: text
+            description: Optional. Leave a blank line between paragraphs. To add a link, write [the words](/page) or [the words](https://example.com).
+  - name: careers
+    label: 'Page: Careers'
+    type: file
+    path: content/pages/careers.yml
+    format: yaml
+    fields:
+      - name: title
+        label: Headline
+        type: string
+        required: true
+        description: The big headline at the top of the page. Sentence case and no period. Changes to this page go to Cambridge for review before they are published.
+      - name: seoTitle
+        label: Google title
+        type: string
+        required: true
+        description: Set for search. Check with Cole before changing it. 40 to 65 characters.
+      - name: seoDescription
+        label: Google description
+        type: text
+        required: true
+        description: Set for search. Check with Cole before changing it. 150 to 160 characters.
+      - name: lead
+        label: Opening paragraph
+        type: text
+        description: The opening paragraph under the page's headline.
+      - name: sections
+        label: Sections
+        type: object
+        description: Each section has a heading on the left and its text on the right. A section with nothing in it doesn't show.
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.heading}'
+        fields:
+          - name: heading
+            label: Heading
+            type: string
+            description: Sentence case and no period. Leave empty for a section with no heading.
+          - name: text
+            label: Text
+            type: text
+            description: Leave a blank line between paragraphs. To add a link, write [the words](/page) or [the words](https://example.com).
+          - name: bullets
+            label: Bullet list
+            type: string
+            list: true
+            description: Optional. Shows after the text.
+          - name: numbered
+            label: Numbered list
+            type: string
+            list: true
+            description: Optional. Use only for steps or options that have an order.
+          - name: after
+            label: Text after the list
+            type: text
+            description: Optional. Leave a blank line between paragraphs. To add a link, write [the words](/page) or [the words](https://example.com).
+  - name: contact
+    label: 'Page: Contact'
+    type: file
+    path: content/pages/contact.yml
+    format: yaml
+    fields:
+      - name: title
+        label: Headline
+        type: string
+        required: true
+      - name: seoTitle
+        label: Google title
+        type: string
+        required: true
+        description: Set for search. Check with Cole before changing it. 40 to 65 characters.
+      - name: seoDescription
+        label: Google description
+        type: text
+        required: true
+        description: Set for search. Check with Cole before changing it. 150 to 160 characters.
+      - name: lead
+        label: Opening paragraph
+        type: text
+      - name: form
+        label: Consultation form
+        type: object
+        description: 'The words around the form. The questions themselves are fixed: ask Cole to change them.'
+        fields:
+          - name: heading
+            label: Heading
+            type: string
+          - name: intro
+            label: Short intro
+            type: text
+          - name: sensitiveNote
+            label: Note about sensitive details
+            type: text
+            description: Tells people not to send account or Social Security numbers. Please keep it.
+          - name: sentTitle
+            label: Headline after sending
+            type: string
+          - name: sentText
+            label: Message after sending
+            type: text
+  - name: privacyPolicy
+    label: 'Page: Privacy policy'
+    type: file
+    path: content/pages/privacy-policy.yml
+    format: yaml
+    fields:
+      - name: title
+        label: Headline
+        type: string
+        required: true
+        description: The big headline at the top of the page. Sentence case and no period. Changes to this page go to Cambridge for review before they are published.
+      - name: seoTitle
+        label: Google title
+        type: string
+        required: true
+        description: Set for search. Check with Cole before changing it. 40 to 65 characters.
+      - name: seoDescription
+        label: Google description
+        type: text
+        required: true
+        description: Set for search. Check with Cole before changing it. 150 to 160 characters.
+      - name: lead
+        label: Opening paragraph
+        type: text
+        description: The opening paragraph under the page's headline.
+      - name: updated
+        label: Last modified
+        type: string
+        description: For example April 19, 2013. Change it only when the policy's wording changes.
+      - name: sections
+        label: Sections
+        type: object
+        description: Each section has a heading on the left and its text on the right. A section with nothing in it doesn't show.
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.heading}'
+        fields:
+          - name: heading
+            label: Heading
+            type: string
+            description: Sentence case and no period. Leave empty for a section with no heading.
+          - name: text
+            label: Text
+            type: text
+            description: Leave a blank line between paragraphs. To add a link, write [the words](/page) or [the words](https://example.com).
+          - name: bullets
+            label: Bullet list
+            type: string
+            list: true
+            description: Optional. Shows after the text.
+          - name: numbered
+            label: Numbered list
+            type: string
+            list: true
+            description: Optional. Use only for steps or options that have an order.
+          - name: after
+            label: Text after the list
+            type: text
+            description: Optional. Leave a blank line between paragraphs. To add a link, write [the words](/page) or [the words](https://example.com).

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Forms</title>
+  </head>
+  <body>
+    <!--
+      Netlify detects this at deploy time. The live form is rendered by React
+      (src/components/ConsultationForm.tsx) and posts here.
+      Every field the live form sends must be listed below, or Netlify drops it.
+    -->
+    <form name="consultation-request" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input name="bot-field" />
+      <input name="subject" />
+      <input name="goals[]" />
+      <input name="assets" />
+      <textarea name="message"></textarea>
+      <input name="name" />
+      <input name="email" />
+      <input name="phone" />
+      <input name="preferred-contact" />
+      <input name="meeting" />
+    </form>
+  </body>
+</html>

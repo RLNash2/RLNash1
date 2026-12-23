@@ -1,0 +1,43 @@
+[build]
+  command = "npm run build"
+  publish = "dist/client"
+  # Skip the deploy when a commit only changes notes (README, HANDOFF, AGENTS, docs/).
+  # Each production deploy uses 15 of the Free plan's 300 monthly credits.
+  # Always build `live` (production). CACHED_COMMIT_REF is the last commit Netlify built for
+  # the project, usually main's, and publishing copies main's files to live, so the diff is
+  # empty and every publish was skipped before this rule. Publishes are rare, so this costs little.
+  # Also always build a retry, where Netlify sets CACHED_COMMIT_REF to COMMIT_REF.
+  ignore = "test \"$BRANCH\" != live && test \"$CONTEXT\" != production && test \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)docs' ':(exclude)README.md' ':(exclude)HANDOFF.md' ':(exclude)AGENTS.md' ':(exclude)CLAUDE.md'"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Photos are served through Netlify's Image CDN (resized and converted on demand).
+  # Without this the site falls back to the original files, which is what local previews use.
+  VITE_IMAGE_CDN = "netlify"
+
+# Redirects from the old .php addresses are written to dist/client/_redirects from
+# docs/redirects.csv by scripts/postbuild.mjs. Edit the CSV, not this file.
+
+# Hashed build files never change
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Photos keep their names when replaced in Pages CMS, so cache for a day
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+# Share images are rebuilt on every deploy under the same names
+[[headers]]
+  for = "/og/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

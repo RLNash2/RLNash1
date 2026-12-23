@@ -1,0 +1,40 @@
+{
+  "name": "rlnash-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build && node scripts/postbuild.mjs",
+    "typecheck": "tsc --noEmit",
+    "check": "node scripts/check.mjs",
+    "serve": "node scripts/serve.mjs",
+    "links": "node scripts/links.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/public-sans": "^5.2.0",
+    "@fontsource-variable/source-serif-4": "^5.2.0",
+    "@tanstack/react-router": "^1.170.46",
+    "@tanstack/react-start": "^1.169.4",
+    "lucide-react": "^1.70.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@fontsource/public-sans": "^5.2.0",
+    "@fontsource/source-serif-4": "^5.2.0",
+    "@netlify/vite-plugin-tanstack-start": "^1.3.19",
+    "@resvg/resvg-js": "^2.6.2",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "node-html-parser": "^9.0.5",
+    "satori": "^0.12.0",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.5",
+    "vite-tsconfig-paths": "^6.1.1"
+  }
+}

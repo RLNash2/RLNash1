@@ -1,0 +1,58 @@
+name: Nash & Associates
+email: Robert@RLNash.com
+offices:
+  - key: indianapolis
+    name: Carmel, Indiana
+    street: 12770 W. New Market, Suite 207
+    city: Carmel
+    state: IN
+    zip: "46032"
+    phones:
+      - label: Robert Nash
+        number: 317-407-7678
+      - label: Matthew Trefethen
+        number: 317-517-6830
+    emails:
+      - Robert@RLNash.com
+      - Matt@RLNash.com
+  - key: venice
+    name: Venice, Florida
+    street: 101 W. Venice Ave., Suite 26
+    city: Venice
+    state: FL
+    zip: "34285"
+    phones:
+      - label: Office
+        number: 941-451-1328
+    emails:
+      - Robert@RLNash.com
+footer:
+  about: >-
+    Financial Advisor, Investment Management and business services: Retirement
+    Income Planning, 401(k) Design, Implementation and Service, Asset Allocation
+    Planning, Education Funding Analysis, Estate Planning.
+  pitch: >-
+    Tired of High Tech Financial Advice and Low-Tech Accountability? Call us to
+    find out how we can help you correct that problem.
+disclosures:
+  securities: >-
+    Securities offered through Cambridge Investment Research, Inc., a
+    Broker/Dealer, Member
+    [FINRA](https://www.finra.org)/[SIPC](https://www.sipc.org)
+  stateRegistration: >-
+    Financial professionals may only conduct business with residents of the
+    states or jurisdictions in which they are properly registered, licensed or
+    exempt from registration and not all of the securities, products and
+    services mentioned are available in every state or jurisdiction.
+  advisory: >-
+    Advisory services through Cambridge Investment Research Advisors, Inc. a
+    Registered Investment Advisor. Cambridge and Nash & Associates are not
+    affiliated. Cambridge does not offer tax or legal advice.
+links:
+  formCrs: https://www.joincambridge.com/investors/cambridge-disclosures/form-crs/
+  formCrsResources: https://www.cir2.com/business-resources/compliance-resources/news-announcements/sec-regulation-best-interest
+  advertisingEmail: Advertising@cir2.com
+  brokerCheck: https://brokercheck.finra.org/
+closing:
+  heading: To schedule a free consultation, please contact us
+  button: Request a consultation

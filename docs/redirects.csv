@@ -1,0 +1,17 @@
+from,to,kind
+/index.php,/,page
+/about.php,/about,page
+/robert-nash.php,/robert-nash,page
+/matthew-trefethen.php,/matthew-trefethen,page
+/services.php,/services,page
+/financial-planning.php,/financial-planning,page
+/investment-management.php,/investment-management,page
+/retirement-planning.php,/retirement-planning,page
+/financial-checklist.php,/financial-checklist,page
+/what-we-offer.php,/what-we-offer,page
+/careers.php,/careers,page
+/contact.php,/contact,page
+/privacy-policy.php,/privacy-policy,page
+/matthew-trefethen_old.php,/matthew-trefethen,leftover
+/index_original.html,/,leftover
+/pdfs/bio-trefethen.pdf,/matthew-trefethen,file

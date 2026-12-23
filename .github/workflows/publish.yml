@@ -1,0 +1,61 @@
+# Publish the site: copy what's on main to the live branch, which Netlify builds as the real site.
+#
+# Everyday work (Pages CMS saves, pull requests) lands on main, which Netlify builds as a free
+# preview. The real site only changes when this runs.
+#
+# There is NO schedule on this site, on purpose. Nash & Associates' compliance office (Cambridge)
+# has to approve changes before they go live, so publishing is always a decision someone makes:
+#   1. Robert sends the changed pages to Cambridge as a PDF.
+#   2. Cambridge approves in writing. The firm keeps the approval email.
+#   3. Then: the "Publish the site" button in the Pages CMS sidebar (tick the Cambridge box), or
+#      GitHub, this repo, Actions, "Publish the site", Run workflow.
+# Do not add a schedule to this file. See docs/compliance.md.
+name: Publish the site
+
+on:
+  workflow_dispatch:
+    inputs:
+      payload:
+        description: Filled in by the Pages CMS Publish button. Leave empty when running it from here.
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the Cambridge box (Pages CMS button only)
+        if: ${{ inputs.payload != '' }}
+        env:
+          PAYLOAD: ${{ inputs.payload }}
+        run: |
+          approved=$(printf '%s' "$PAYLOAD" | jq -r '.inputs.approved // false')
+          who=$(printf '%s' "$PAYLOAD" | jq -r '.triggeredBy.name // .triggeredBy.email // "someone"')
+          echo "Pages CMS sent: $(printf '%s' "$PAYLOAD" | jq -c '{action: .action.name, inputs: .inputs}')"
+          if [ "$approved" != "true" ]; then
+            echo "::error::Not published. The box saying Cambridge has approved these changes wasn't ticked."
+            exit 1
+          fi
+          echo "Publish started in Pages CMS by $who, with Cambridge's approval confirmed."
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Copy main to live
+        run: |
+          git fetch origin live || true
+          if git rev-parse --verify -q origin/live >/dev/null && [ "$(git rev-parse origin/live)" = "$(git rev-parse HEAD)" ]; then
+            echo "Nothing new on main since the last publish. Skipping."
+            exit 0
+          fi
+          # Fast-forward only. Nobody commits to live directly, so this never overwrites anything.
+          git push origin HEAD:refs/heads/live
+          echo "Published $(git rev-parse --short HEAD) to live."
